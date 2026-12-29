@@ -176,4 +176,4 @@ $('backupFile').onchange=async e=>{
  finally{e.target.value=''}
 };
 render();
-if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('./sw.js?v=5').catch(()=>{});
+if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('./sw.js?v=6').catch(()=>{});

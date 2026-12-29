@@ -3,18 +3,18 @@ const $ = id => document.getElementById(id);
 const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const seasons = ['Snowy hills','Winter dusk','Spring rain','Wildflowers','Meadow bloom','Summer lake','Golden sunshine','Warm evenings','Harvest fields','Autumn woods','Copper hills','Winter lights'];
 const palettes = [
- ['#385b80','#86a9bc','#e1ebea','#7297a9','#456c83','#f4f5ed'],
- ['#524f80','#a18eb3','#e5bdce','#807ca1','#57597f','#f3e6e8'],
- ['#437b8b','#9dbebd','#e2d7bf','#709c96','#416f70','#e9e1bf'],
- ['#4e8292','#a7c7bc','#f0d6a8','#7da68b','#487f68','#e6b8bb'],
- ['#44867f','#a7c9a4','#f2d8a2','#79a477','#467a60','#e8c3ce'],
- ['#347e97','#8bbec4','#f1d3a0','#619fa8','#397b89','#f3d48c'],
- ['#45899c','#a7c6b1','#f6d69d','#80a77b','#507f61','#efb665'],
- ['#537e98','#c1a8a1','#f3c393','#9b9e79','#697c5d','#e8b978'],
- ['#817d91','#d2a68e','#f1c78c','#b49c6f','#887653','#dfad69'],
- ['#786d87','#c69a90','#f0bf8c','#b48b65','#835e50','#db9561'],
- ['#666882','#b49ca5','#e5c3ac','#a38b84','#765f62','#dfac7f'],
- ['#344f77','#8198ba','#d2d9e6','#6986a6','#405f81','#f2eee5']
+ ['#382052','#8060a6','#c5b5e2','#705697','#49306e','#e5dcf5'],
+ ['#402456','#9474b6','#d8bde3','#79599c','#503070','#e6dc92'],
+ ['#42265f','#9577bd','#d2c0eb','#8060a7','#503779','#dce775'],
+ ['#492665','#a483ca','#e0cbed','#9270b8','#613985','#e4e897'],
+ ['#4b2870','#ab89d0','#e5d2ee','#9876bc','#623d8b','#dce775'],
+ ['#45266c','#9978c7','#e0cdec','#8868b2','#593783','#e5e99b'],
+ ['#492674','#ab87d2','#ead4df','#9773b9','#633e8c','#e4e78c'],
+ ['#45236a','#a17ac1','#e5c6df','#8d66a9','#58327d','#dce775'],
+ ['#442660','#9473b0','#dfc1db','#8061a2','#523371','#e2dc83'],
+ ['#44235b','#9970ac','#e2bdda','#805899','#53316d','#dce775'],
+ ['#3d2458','#896bab','#cdb7df','#765997','#4c316c','#ded59d'],
+ ['#35204f','#8063aa','#c6b5e5','#6f5295','#472e6b','#e7dcf5']
 ];
 function key(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function parse(k){const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12)}
@@ -36,7 +36,7 @@ function landscape(m){
   const x=370+(i*83%850),y=8+(i*47%166);
   particles+=`<circle class="particle" cx="${x}" cy="${y}" r="${winter?1+(i%3)*.6:1+(i%2)*.6}" fill="${snow}" opacity=".75" style="animation-delay:-${i%9}s"/>`;
  }
- $('landscape').innerHTML=`<svg viewBox="0 0 1200 240" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset=".7" stop-color="${mid}"/><stop offset="1" stop-color="${horizon}"/></linearGradient><linearGradient id="shade"><stop stop-color="#173730" stop-opacity=".54"/><stop offset=".63" stop-color="#173730" stop-opacity=".12"/><stop offset="1" stop-color="#173730" stop-opacity="0"/></linearGradient></defs><path fill="url(#sky)" d="M0 0h1200v240H0z"/><circle cx="925" cy="64" r="33" fill="${snow}" opacity=".88"/><g fill="${snow}" opacity=".3"><ellipse cx="620" cy="43" rx="70" ry="5"/><ellipse cx="1080" cy="83" rx="90" ry="5"/></g><path d="M0 150 L100 90 180 132 290 78 380 137 495 94 585 130 720 73 807 130 895 99 1000 134 1090 88 1200 118 V240H0Z" fill="${far}"/>${winter?`<path d="M675 94l45-21 44 28-43-12-19 15z M1050 108l40-20 54 16-53-8z" fill="${snow}" opacity=".8"/>`:''}<path d="M0 169 Q150 123 290 159 T560 156 Q690 125 800 160 T1030 150 Q1130 120 1200 146 V240H0Z" fill="${near}" opacity=".75"/>${trees}<path d="M0 194 Q180 173 340 196 T680 192 Q860 174 1000 195 T1200 185 V240H0Z" fill="${near}"/><g class="water" fill="none" stroke="${snow}" opacity=".38" stroke-width="2"><path d="M740 208h95m34 7h135m-42-16h78m42 25h84"/></g>${autumn?`<g fill="${snow}" opacity=".75"><circle cx="807" cy="179" r="5"/><circle cx="819" cy="174" r="6"/><circle cx="1080" cy="170" r="7"/></g>`:''}${particles}<path d="M0 0h1200v240H0z" fill="url(#shade)"/></svg>`;
+ $('landscape').innerHTML=`<svg viewBox="0 0 1200 240" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset=".7" stop-color="${mid}"/><stop offset="1" stop-color="${horizon}"/></linearGradient><linearGradient id="shade"><stop stop-color="#28143e" stop-opacity=".54"/><stop offset=".63" stop-color="#28143e" stop-opacity=".12"/><stop offset="1" stop-color="#28143e" stop-opacity="0"/></linearGradient></defs><path fill="url(#sky)" d="M0 0h1200v240H0z"/><circle cx="925" cy="64" r="33" fill="${snow}" opacity=".88"/><g fill="${snow}" opacity=".3"><ellipse cx="620" cy="43" rx="70" ry="5"/><ellipse cx="1080" cy="83" rx="90" ry="5"/></g><path d="M0 150 L100 90 180 132 290 78 380 137 495 94 585 130 720 73 807 130 895 99 1000 134 1090 88 1200 118 V240H0Z" fill="${far}"/>${winter?`<path d="M675 94l45-21 44 28-43-12-19 15z M1050 108l40-20 54 16-53-8z" fill="${snow}" opacity=".8"/>`:''}<path d="M0 169 Q150 123 290 159 T560 156 Q690 125 800 160 T1030 150 Q1130 120 1200 146 V240H0Z" fill="${near}" opacity=".75"/>${trees}<path d="M0 194 Q180 173 340 196 T680 192 Q860 174 1000 195 T1200 185 V240H0Z" fill="${near}"/><g class="water" fill="none" stroke="${snow}" opacity=".38" stroke-width="2"><path d="M740 208h95m34 7h135m-42-16h78m42 25h84"/></g>${autumn?`<g fill="${snow}" opacity=".75"><circle cx="807" cy="179" r="5"/><circle cx="819" cy="174" r="6"/><circle cx="1080" cy="170" r="7"/></g>`:''}${particles}<path d="M0 0h1200v240H0z" fill="url(#shade)"/></svg>`;
 }
 function nth(y,m,weekday,n){return 1+(weekday-new Date(y,m,1).getDay()+7)%7+(n-1)*7}
 function last(y,m,weekday){const d=new Date(y,m+1,0);return d.getDate()-(d.getDay()-weekday+7)%7}

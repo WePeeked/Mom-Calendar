@@ -22,7 +22,7 @@ const defaults = [{id:'morning',icon:'🌅',name:'Morning shift'},{id:'day',icon
 let data = {entries:[],shifts:defaults,holidays:true};
 try {const saved=JSON.parse(localStorage.getItem('hearth-calendar-v1'));if(saved && Array.isArray(saved.entries) && Array.isArray(saved.shifts) && saved.shifts.length) data=saved;} catch(e){}
 function persist(){try{localStorage.setItem('hearth-calendar-v1',JSON.stringify(data))}catch(e){alert('Your browser could not save changes. Check available storage.');}}
-const now=new Date();let selected=key(now), view=new Date(now.getFullYear(),now.getMonth(),1), editing=null, chosen='', draftShifts=[];
+const now=new Date();let selected=key(now), view=new Date(now.getFullYear(),now.getMonth(),1), editing=null, draftShifts=[];
 function landscape(m){
  const [sky,mid,horizon,far,near,snow]=palettes[m];
  const winter=[0,1,11].includes(m), autumn=[8,9,10].includes(m);
@@ -134,18 +134,21 @@ function uid(){return globalThis.crypto?.randomUUID?.()||Date.now().toString(36)
 function move(delta){view=new Date(view.getFullYear(),view.getMonth()+delta,1);selected=key(view);render()}
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('today').onclick=()=>{const n=new Date();selected=key(n);view=new Date(n.getFullYear(),n.getMonth(),1);render()};
-function choices(){
- $('choices').replaceChildren();data.shifts.forEach(s=>{let b=document.createElement('button');b.type='button';b.className='choice'+(chosen===s.id?' active':'');b.textContent=s.icon+' '+s.name;b.setAttribute('aria-pressed',String(chosen===s.id));b.onclick=()=>{chosen=s.id;if(!$('entryName').value||data.shifts.some(x=>x.name===$('entryName').value))$('entryName').value=s.name;choices()};$('choices').append(b)});
-}
-function typeChange(){$('shiftChoices').hidden=$('entryType').value!=='shift';choices()}
 function openEditor(id=null){
- editing=id;let e=data.entries.find(x=>x.id===id);$('editorTitle').textContent=e?'Edit entry':'Add entry';$('entryDate').value=e?.date||selected;$('entryType').value=e?.type||'shift';chosen=e?.shift||data.shifts[0].id;if(!shiftFor(chosen))chosen=data.shifts[0].id;
- $('entryName').value=e?.name||'';$('start').value=e?.start||'';$('end').value=e?.end||'';$('entryNote').value=e?.note||'';$('delete').hidden=!e;typeChange();$('editor').showModal();
+ editing=id;const entry=data.entries.find(x=>x.id===id);
+ const date=parse(entry?.date||selected);
+ $('editorTitle').textContent=entry?'Edit entry':'Add entry';
+ $('editorDate').textContent=date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+ $('entryName').value=entry?.name||'';$('start').value=entry?.start||'';$('end').value=entry?.end||'';
+ $('entryNote').value=entry?.note||'';$('delete').hidden=!entry;$('editor').showModal();
 }
-$('entryType').onchange=typeChange;$('add').onclick=()=>openEditor();$('dayAdd').onclick=()=>openEditor();
-$('entryForm').onsubmit=e=>{e.preventDefault();const name=$('entryName').value.trim();if(!name){$('entryName').focus();return}
- const item={id:editing||uid(),date:$('entryDate').value,type:$('entryType').value,shift:chosen,name,start:$('start').value,end:$('end').value,note:$('entryNote').value.trim()};
- data.entries=data.entries.filter(x=>x.id!==item.id);data.entries.push(item);persist();selected=item.date;const d=parse(selected);view=new Date(d.getFullYear(),d.getMonth(),1);$('editor').close();render();
+$('add').onclick=()=>openEditor();$('dayAdd').onclick=()=>openEditor();
+$('entryForm').onsubmit=e=>{
+ e.preventDefault();const name=$('entryName').value.trim();if(!name){$('entryName').focus();return}
+ const previous=data.entries.find(x=>x.id===editing);
+ const item={id:editing||uid(),date:previous?.date||selected,type:previous?.type||'note',shift:previous?.shift||'',name,start:$('start').value,end:$('end').value,note:$('entryNote').value.trim()};
+ data.entries=data.entries.filter(x=>x.id!==item.id);data.entries.push(item);persist();selected=item.date;
+ const d=parse(selected);view=new Date(d.getFullYear(),d.getMonth(),1);$('editor').close();render();
 };
 $('delete').onclick=()=>{if(confirm('Delete this entry?')){data.entries=data.entries.filter(x=>x.id!==editing);persist();$('editor').close();render()}};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
@@ -173,4 +176,4 @@ $('backupFile').onchange=async e=>{
  finally{e.target.value=''}
 };
 render();
-if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('./sw.js?v=3').catch(()=>{});
+if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('./sw.js?v=4').catch(()=>{});

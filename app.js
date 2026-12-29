@@ -49,57 +49,47 @@ function holidays(y){
 }
 function holidayList(k){return data.holidays?(holidays(parse(k).getFullYear())[k]||[]):[]}
 function shiftFor(id){return data.shifts.find(s=>s.id===id)}
-function entryLabel(e){return e.type==='shift'?(shiftFor(e.shift)?.icon||'◷'):'📝'}
+function entryLabel(e){return e.type==='shift'?(seasonalSymbol(e.shift)||shiftFor(e.shift)?.icon||'◷'):'📝'}
 
-const holidayMotifs={
- snow:'<path d="M24 8v32M10 16l28 16M10 32l28-16M19 12l5 5 5-5M19 36l5-5 5 5"/>',
- heart:'<path d="M24 37 10 23C1 11 16 5 24 16 32 5 47 11 38 23Z"/>',
- clover:'<path d="M24 24C4 25 10 7 21 14 20 2 37 5 32 18 47 16 45 33 29 29L24 39M24 24l-7 9"/>',
- flower:'<circle cx="24" cy="24" r="5"/><path d="M20 18c-9-16 17-16 8 0 17-8 22 15 4 13 5 15-18 17-17 2-17 2-15-19 5-15Z"/>',
- sun:'<circle cx="24" cy="24" r="8"/><path d="M24 5v6m0 26v6M5 24h6m26 0h6M10 10l5 5m18 18 5 5M10 38l5-5m18-18 5-5"/>',
- fireworks:'<path d="M24 24 24 5m0 19L8 12m16 12L40 12M24 24 5 26m19-2 19 2M24 24 13 40m11-16 11 16M24 24v18"/>',
- leaf:'<path d="M10 37C5 12 25 8 40 8c0 19-10 30-30 29ZM10 37 32 16M18 29l-1-9m8 3 10 1"/>',
- pumpkin:'<path d="M24 14c-19-10-25 21-9 24 5 3 13 3 18 0 16-4 10-34-9-24Zm0 0c-8 5-8 19-3 26m3-26c8 5 8 19 3 26m-3-26 3-8 6 1"/>',
- harvest:'<path d="M15 41 32 7M23 25c-12 1-14-7-14-12 10 0 15 5 14 12Zm4-7c-2-10 5-15 12-17 1 9-4 15-12 17Zm-8 16c11 1 17-5 20-12-11-1-18 3-20 12Z"/>'
+
+const seasonSets={
+ winter:[['snowflake','Snowflake','❄️'],['snowman','Snowman','☃️'],['evergreen','Evergreen','🌲'],['cocoa','Hot cocoa','☕'],['scarf','Scarf','🧣'],['mittens','Mittens','🧤']],
+ spring:[['tulip','Tulip','🌷'],['rain','Spring rain','🌦️'],['butterfly','Butterfly','🦋'],['sprout','Sprout','🌱'],['blossom','Blossom','🌸'],['bee','Bumblebee','🐝']],
+ summer:[['watermelon','Watermelon','🍉'],['shell','Seashell','🐚'],['sunshine','Sunshine','☀️'],['sunflower','Sunflower','🌻'],['icecream','Ice cream','🍦'],['beach','Beach','🏖️']],
+ fall:[['pumpkin','Pumpkin','🎃'],['maple','Maple leaf','🍁'],['acorn','Acorn','🌰'],['mushroom','Mushroom','🍄'],['leaves','Falling leaves','🍂'],['fox','Fox','🦊']]
 };
-const monthMotifs=['fireworks','heart','clover','flower','flower','sun','fireworks','sun','leaf','pumpkin','harvest','snow'];
-const motifNames={snow:'Winter',heart:'Valentine',clover:'St. Patrick’s',flower:'Spring flowers',sun:'Summer',fireworks:'Celebration',leaf:'Autumn',pumpkin:'Halloween',harvest:'Thanksgiving'};
-function motifFor(date){
- const m=date.getMonth(),d=date.getDate();
- if(m===0&&d<=7)return 'fireworks';
- if(m===1&&Math.abs(d-14)<=7)return 'heart';
- if(m===2&&Math.abs(d-17)<=7)return 'clover';
- if(m===6&&Math.abs(d-4)<=7)return 'fireworks';
- if(m===10&&d>=15)return 'harvest';
- return monthMotifs[m];
+function seasonFor(month){return month===11||month<2?'winter':month<5?'spring':month<8?'summer':'fall'}
+function seasonalSymbol(id){
+ if(typeof id!=='string'||!id.startsWith('season:'))return '';
+ return Object.values(seasonSets).flat().find(x=>x[0]===id.slice(7))?.[2]||'';
 }
-function shiftArt(i,motif){
- const sky=[
- '<path d="M7 30h26M11 29a10 10 0 0 1 20 0M21 9v6m-13 3 5 4m20-4-5 4"/>',
- '<circle cx="20" cy="19" r="8"/><path d="M20 5v4m0 20v4M6 19h4m20 0h4M10 9l4 4m13 13 4 4M10 29l4-4m13-12 4-4"/>',
- '<path d="M27 7a13 13 0 1 0 8 23A14 14 0 0 1 27 7ZM8 32h21m5-22v6m-3-3h6"/>'
- ][i];
- return '<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#65408d"/><g fill="none" stroke="#f4e8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+sky+'</g><circle cx="36" cy="36" r="11" fill="#dce775"/><g transform="translate(28 28) scale(.34)" fill="none" stroke="#48246b" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">'+holidayMotifs[motif]+'</g></svg>';
+function seasonalChoices(date){
+ const list=seasonSets[seasonFor(date.getMonth())].slice();
+ let seed=Math.imul(date.getFullYear()*12+date.getMonth()+1,2654435761)>>>0;
+ for(let i=list.length-1;i>0;i--){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  const k=seed%(i+1);[list[i],list[k]]=[list[k],list[i]];
+ }
+ return list.slice(0,3);
 }
 function quickRender(){
- const date=parse(selected),motif=motifFor(date);
- const box=$('quickButtons');box.replaceChildren();
- data.shifts.slice(0,3).forEach((s,i)=>{
-  const b=document.createElement('button');b.type='button';b.className='quickShift';
-  const art=document.createElement('i');art.className='quickArt';art.innerHTML=shiftArt(i,motif);
-  const name=document.createElement('span');name.textContent=s.name;
-  b.append(art,name);b.setAttribute('aria-label','Add '+s.name+' to '+selected);
+ const date=parse(selected),box=$('quickButtons');box.replaceChildren();
+ seasonalChoices(date).forEach(([id,name,icon])=>{
+  const shift='season:'+id,b=document.createElement('button');b.type='button';b.className='quickShift';
+  const art=document.createElement('span');art.className='quickArt';art.textContent=icon;art.setAttribute('aria-hidden','true');
+  const label=document.createElement('span');label.textContent=name;b.append(art,label);
+  b.setAttribute('aria-label','Add '+name+' to '+selected);
   b.onclick=()=>{
-   if(data.entries.some(e=>e.date===selected&&e.type==='shift'&&e.shift===s.id)){
-    $('quickStatus').textContent=s.name+' is already on this date.';return;
+   if(data.entries.some(e=>e.date===selected&&e.type==='shift'&&e.shift===shift)){
+    $('quickStatus').textContent=name+' is already on this date.';return;
    }
-   data.entries.push({id:uid(),date:selected,type:'shift',shift:s.id,name:s.name,start:'',end:'',note:''});
-   persist();render();$('quickStatus').textContent=s.name+' added to '+parse(selected).toLocaleDateString('en-US',{month:'long',day:'numeric'})+'.';
+   data.entries.push({id:uid(),date:selected,type:'shift',shift,name,start:'',end:'',note:''});
+   persist();render();$('quickStatus').textContent=name+' added to '+date.toLocaleDateString('en-US',{month:'long',day:'numeric'})+'.';
   };
   box.append(b);
  });
- $('quickStatus').textContent=motifNames[motif]+' icons · '+date.toLocaleDateString('en-US',{month:'long',day:'numeric'})+' · Tap a shift to add it.';
 }
+
 function render(){
  const y=view.getFullYear(),m=view.getMonth();$('monthTitle').textContent=months[m]+' '+y;$('season').textContent='MONTHLY CALENDAR';$('monthSub').textContent=seasons[m];landscape(m);
  const grid=$('grid');grid.replaceChildren();const offset=new Date(y,m,1).getDay(),count=new Date(y,m+1,0).getDate();
@@ -252,4 +242,4 @@ $('bunnyFiles').onchange=async e=>{
 };
 render();
 readPhotos().then(rows=>{photoRecords=rows;paintPhotos()}).catch(()=>{});
-if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('./sw.js?v=8').catch(()=>{});
+if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('./sw.js?v=9').catch(()=>{});

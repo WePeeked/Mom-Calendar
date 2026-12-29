@@ -44,3 +44,10 @@ body{background:linear-gradient(145deg,#eee4fa,#e5d5f5 65%,#f4edfc)}
 .photoThumb img{width:64px;height:64px}#backgroundPreview img{width:100px;height:68px}
 .photoThumb button{font-size:11px;color:var(--primary);text-decoration:underline}
 @media(max-width:760px){#bannerBunny{width:66px;height:66px;border-radius:11px}.heroMedia{gap:5px;margin-left:5px}.heroMedia .monthNav button{width:26px;height:26px;font-size:19px}.scheduleActions{gap:4px}.scheduleActions .primary,.scheduleActions .quiet{padding:8px;font-size:12px}}
+
+/* Seasonal icons */
+.quickShifts{padding:8px;border-radius:15px}
+.quickButtons{gap:8px}
+.quickShift{padding:6px 9px;gap:10px;border-radius:12px;font-size:14px}
+.quickArt{display:grid;place-items:center;width:56px;height:56px;flex:none;background:linear-gradient(145deg,#f3e7ff,#bc9be5);border:1px solid #ae8bd3;border-radius:13px;font-family:system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:37px;line-height:1;font-style:normal}
+@media(max-width:520px){.quickShifts{padding:6px}.quickButtons{gap:5px}.quickShift{flex-direction:column;text-align:center;padding:5px 3px;gap:4px;font-size:11px}.quickArt{width:44px;height:44px;font-size:30px;border-radius:10px}}

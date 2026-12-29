@@ -36,7 +36,7 @@ function landscape(m){
   const x=370+(i*83%850),y=8+(i*47%166);
   particles+=`<circle class="particle" cx="${x}" cy="${y}" r="${winter?1+(i%3)*.6:1+(i%2)*.6}" fill="${snow}" opacity=".75" style="animation-delay:-${i%9}s"/>`;
  }
- $('landscape').innerHTML=`<svg viewBox="0 0 1200 240" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset=".7" stop-color="${mid}"/><stop offset="1" stop-color="${horizon}"/></linearGradient><linearGradient id="shade"><stop stop-color="#28143e" stop-opacity=".54"/><stop offset=".63" stop-color="#28143e" stop-opacity=".12"/><stop offset="1" stop-color="#28143e" stop-opacity="0"/></linearGradient></defs><path fill="url(#sky)" d="M0 0h1200v240H0z"/><circle cx="925" cy="64" r="33" fill="${snow}" opacity=".88"/><g fill="${snow}" opacity=".3"><ellipse cx="620" cy="43" rx="70" ry="5"/><ellipse cx="1080" cy="83" rx="90" ry="5"/></g><path d="M0 150 L100 90 180 132 290 78 380 137 495 94 585 130 720 73 807 130 895 99 1000 134 1090 88 1200 118 V240H0Z" fill="${far}"/>${winter?`<path d="M675 94l45-21 44 28-43-12-19 15z M1050 108l40-20 54 16-53-8z" fill="${snow}" opacity=".8"/>`:''}<path d="M0 169 Q150 123 290 159 T560 156 Q690 125 800 160 T1030 150 Q1130 120 1200 146 V240H0Z" fill="${near}" opacity=".75"/>${trees}<path d="M0 194 Q180 173 340 196 T680 192 Q860 174 1000 195 T1200 185 V240H0Z" fill="${near}"/><g class="water" fill="none" stroke="${snow}" opacity=".38" stroke-width="2"><path d="M740 208h95m34 7h135m-42-16h78m42 25h84"/></g>${autumn?`<g fill="${snow}" opacity=".75"><circle cx="807" cy="179" r="5"/><circle cx="819" cy="174" r="6"/><circle cx="1080" cy="170" r="7"/></g>`:''}${particles}<path d="M0 0h1200v240H0z" fill="url(#shade)"/></svg>`;
+ $('landscape').innerHTML=`<svg viewBox="0 0 1200 240" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset=".7" stop-color="${mid}"/><stop offset="1" stop-color="${horizon}"/></linearGradient><linearGradient id="shade"><stop stop-color="#28143e" stop-opacity=".54"/><stop offset=".63" stop-color="#28143e" stop-opacity=".12"/><stop offset="1" stop-color="#28143e" stop-opacity="0"/></linearGradient></defs><path fill="url(#sky)" d="M0 0h1200v240H0z"/><circle class="sunGlow" cx="925" cy="64" r="33" fill="${snow}" opacity=".88"/><g class="cloudDrift" fill="${snow}" opacity=".3"><ellipse cx="620" cy="43" rx="70" ry="5"/><ellipse cx="1080" cy="83" rx="90" ry="5"/></g><path d="M0 150 L100 90 180 132 290 78 380 137 495 94 585 130 720 73 807 130 895 99 1000 134 1090 88 1200 118 V240H0Z" fill="${far}"/>${winter?`<path d="M675 94l45-21 44 28-43-12-19 15z M1050 108l40-20 54 16-53-8z" fill="${snow}" opacity=".8"/>`:''}<path d="M0 169 Q150 123 290 159 T560 156 Q690 125 800 160 T1030 150 Q1130 120 1200 146 V240H0Z" fill="${near}" opacity=".75"/>${trees}<path d="M0 194 Q180 173 340 196 T680 192 Q860 174 1000 195 T1200 185 V240H0Z" fill="${near}"/><g class="water" fill="none" stroke="${snow}" opacity=".38" stroke-width="2"><path d="M740 208h95m34 7h135m-42-16h78m42 25h84"/></g>${autumn?`<g fill="${snow}" opacity=".75"><circle cx="807" cy="179" r="5"/><circle cx="819" cy="174" r="6"/><circle cx="1080" cy="170" r="7"/></g>`:''}${particles}<path d="M0 0h1200v240H0z" fill="url(#shade)"/></svg>`;
 }
 function nth(y,m,weekday,n){return 1+(weekday-new Date(y,m,1).getDay()+7)%7+(n-1)*7}
 function last(y,m,weekday){const d=new Date(y,m+1,0);return d.getDate()-(d.getDay()-weekday+7)%7}
@@ -83,7 +83,6 @@ function shiftArt(i,motif){
 }
 function quickRender(){
  const date=parse(selected),motif=motifFor(date);
- $('quickDate').value=selected;
  const box=$('quickButtons');box.replaceChildren();
  data.shifts.slice(0,3).forEach((s,i)=>{
   const b=document.createElement('button');b.type='button';b.className='quickShift';
@@ -101,11 +100,6 @@ function quickRender(){
  });
  $('quickStatus').textContent=motifNames[motif]+' icons · '+date.toLocaleDateString('en-US',{month:'long',day:'numeric'})+' · Tap a shift to add it.';
 }
-$('quickDate').onchange=()=>{
- if(!$('quickDate').value)return;
- selected=$('quickDate').value;const d=parse(selected);view=new Date(d.getFullYear(),d.getMonth(),1);render();
-};
-
 function render(){
  const y=view.getFullYear(),m=view.getMonth();$('monthTitle').textContent=months[m]+' '+y;$('season').textContent='MONTHLY CALENDAR';$('monthSub').textContent=seasons[m];landscape(m);
  const grid=$('grid');grid.replaceChildren();const offset=new Date(y,m,1).getDay(),count=new Date(y,m+1,0).getDate();
@@ -116,8 +110,12 @@ function render(){
   let num=document.createElement('span');num.className='num';num.textContent=d;b.append(num);
   let marks=document.createElement('span');marks.className='marks';
   if(hol.length){let dot=document.createElement('i');dot.className='holidayMark';marks.append(dot)}
-  entries.slice(0,3).forEach(e=>{let s=document.createElement('span');s.textContent=entryLabel(e);marks.append(s)});
-  if(entries.length>3)marks.append('+');b.append(marks);b.onclick=()=>{selected=k;render()};grid.append(b);
+  const shifts=entries.filter(e=>e.type==='shift'),notes=entries.filter(e=>e.type==='note');
+  shifts.slice(0,3).forEach(e=>{let s=document.createElement('span');s.textContent=entryLabel(e);marks.append(s)});
+  if(shifts.length>3)marks.append('+');b.append(marks);
+  notes.forEach(e=>{const title=document.createElement('span');title.className='cellNote';title.textContent=e.name;b.append(title)});
+  b.setAttribute('aria-label',months[m]+' '+d+(hol.length?', '+hol.join(', '):'')+(notes.length?', Notes: '+notes.map(e=>e.name).join(', '):'')+(shifts.length?', '+shifts.length+' shifts':''));
+  b.onclick=()=>{selected=k;render()};grid.append(b);
  }
  quickRender();renderDay();
 }
@@ -176,4 +174,4 @@ $('backupFile').onchange=async e=>{
  finally{e.target.value=''}
 };
 render();
-if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('./sw.js?v=6').catch(()=>{});
+if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('./sw.js?v=7').catch(()=>{});

@@ -10,3 +10,17 @@ body{background:linear-gradient(145deg,#eee4fa,#e5d5f5 65%,#f4edfc)}
 .hero h1,.brand strong,h2{font-weight:650}.hero h1{letter-spacing:-.045em}
 
 .bunnyLogo{display:block;width:62px;height:62px;object-fit:cover;border-radius:17px;border:2px solid #cbb4e8;box-shadow:0 3px 10px #48246b33}@media(max-width:760px){.bunnyLogo{width:52px;height:52px;border-radius:14px}}
+
+/* Compact shifts and animated scenery */
+.srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.quickShifts{padding:6px 9px;border-radius:13px;margin:8px 0 0;box-shadow:none}
+.quickButtons{gap:6px;margin:0}
+.quickShift{padding:4px 8px;gap:7px;border-radius:9px;font-size:13px;line-height:1.2}
+.quickArt{width:30px;height:30px}
+.cellNote{display:block;width:100%;font-size:11px;line-height:1.22;font-weight:650;overflow-wrap:anywhere;color:#48246b;background:#e2d0f5;border-radius:5px;padding:3px 4px;margin-top:3px}
+.sunGlow{transform-box:fill-box;transform-origin:center;animation:sunGlow 7s ease-in-out infinite alternate}
+.cloudDrift{animation:cloudDrift 18s ease-in-out infinite alternate}
+@keyframes sunGlow{from{opacity:.72;transform:scale(.96)}to{opacity:1;transform:scale(1.06)}}
+@keyframes cloudDrift{from{transform:translateX(-12px)}to{transform:translateX(20px)}}
+@media(max-width:520px){.quickShifts{padding:5px}.quickShift{flex-direction:row;text-align:left;padding:4px 3px;gap:4px;font-size:11px}.quickArt{width:24px;height:24px}.cellNote{font-size:9px;padding:2px}}
+@media(prefers-reduced-motion:reduce){.sunGlow,.cloudDrift{animation:none!important}}

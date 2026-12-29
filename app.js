@@ -52,6 +52,31 @@ function shiftFor(id){return data.shifts.find(s=>s.id===id)}
 function entryLabel(e){return e.type==='shift'?(seasonalSymbol(e.shift)||shiftFor(e.shift)?.icon||'◷'):'📝'}
 
 
+
+let activeWeather='';
+function updateWeather(month){
+ const season=seasonFor(month);if(season===activeWeather)return;activeWeather=season;
+ const layer=$('weatherLayer');layer.replaceChildren();layer.dataset.season=season;
+ if(season==='summer'){
+  const sun=document.createElement('div');sun.className='outsideSun';
+  sun.innerHTML='<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><g stroke="#dfa637" stroke-width="3.5" stroke-linecap="round"><path d="M32 3v7m0 44v7M3 32h7m44 0h7M11 11l5 5m32 32 5 5M11 53l5-5m32-32 5-5"/></g><circle cx="32" cy="32" r="17" fill="#ffd36a" stroke="#e8ad39" stroke-width="2"/></svg>';
+  layer.append(sun);return;
+ }
+ let seed=season==='winter'?47:season==='fall'?91:63;
+ const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ const count=season==='winter'?55:season==='fall'?30:28;
+ const glyphs=season==='fall'?['🍁','🍂','🍃']:['🌸','🌼','🌷'];
+ for(let i=0;i<count;i++){
+  const item=document.createElement('span');item.className='weatherItem';
+  item.style.setProperty('--x',rand()*100+'%');item.style.setProperty('--duration',(season==='winter'?10+rand()*14:12+rand()*15)+'s');
+  item.style.setProperty('--delay',(-rand()*28)+'s');item.style.setProperty('--still-y',rand()*100+'%');
+  item.style.setProperty('--size',(season==='winter'?3+rand()*6:17+rand()*13)+'px');
+  item.style.setProperty('--sway',(10+rand()*25)+'px');item.style.setProperty('--turn',(rand()>.5?1:-1)*(90+rand()*180)+'deg');
+  const glyph=document.createElement('span');glyph.className='weatherGlyph';
+  if(season!=='winter')glyph.textContent=glyphs[Math.floor(rand()*glyphs.length)];
+  item.append(glyph);layer.append(item);
+ }
+}
 const seasonSets={
  winter:[['snowflake','Snowflake','❄️'],['snowman','Snowman','☃️'],['evergreen','Evergreen','🌲'],['cocoa','Hot cocoa','☕'],['scarf','Scarf','🧣'],['mittens','Mittens','🧤']],
  spring:[['tulip','Tulip','🌷'],['rain','Spring rain','🌦️'],['butterfly','Butterfly','🦋'],['sprout','Sprout','🌱'],['blossom','Blossom','🌸'],['bee','Bumblebee','🐝']],
@@ -107,7 +132,7 @@ function render(){
   b.setAttribute('aria-label',months[m]+' '+d+(hol.length?', '+hol.join(', '):'')+(notes.length?', Notes: '+notes.map(e=>e.name).join(', '):'')+(shifts.length?', '+shifts.length+' shifts':''));
   b.onclick=()=>{selected=k;render()};grid.append(b);
  }
- quickRender();renderDay();paintPhotos();
+ quickRender();renderDay();paintPhotos();updateWeather(m);
 }
 function renderDay(){
  const d=parse(selected);$('dayTitle').textContent=months[d.getMonth()]+' '+d.getDate();$('dayWeek').textContent=d.toLocaleDateString('en-US',{weekday:'long',year:'numeric'});
@@ -242,4 +267,4 @@ $('bunnyFiles').onchange=async e=>{
 };
 render();
 readPhotos().then(rows=>{photoRecords=rows;paintPhotos()}).catch(()=>{});
-if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('./sw.js?v=9').catch(()=>{});
+if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('./sw.js?v=10').catch(()=>{});

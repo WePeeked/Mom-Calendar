@@ -24,3 +24,23 @@ body{background:linear-gradient(145deg,#eee4fa,#e5d5f5 65%,#f4edfc)}
 @keyframes cloudDrift{from{transform:translateX(-12px)}to{transform:translateX(20px)}}
 @media(max-width:520px){.quickShifts{padding:5px}.quickShift{flex-direction:row;text-align:left;padding:4px 3px;gap:4px;font-size:11px}.quickArt{width:24px;height:24px}.cellNote{font-size:9px;padding:2px}}
 @media(prefers-reduced-motion:reduce){.sunGlow,.cloudDrift{animation:none!important}}
+
+.heroMedia{display:flex;flex-direction:column;align-items:center;gap:8px;z-index:1;flex:none;margin-left:12px}
+.heroMedia .monthNav{align-self:center}.heroMedia .monthNav button{width:32px;height:32px;font-size:23px}
+#bannerBunny{width:100px;height:100px;object-fit:cover;border-radius:16px;border:2px solid #e8d7fa;box-shadow:0 4px 15px #26103866}
+.scheduleActions,.photoActions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.scheduleActions .quiet{padding:10px 12px}
+.calendar.hasPhoto{background-image:linear-gradient(#382052b8,#48246bb8),var(--schedule-photo);background-size:cover;background-position:center}
+.calendar.hasPhoto .sectionHead,.calendar.hasPhoto .legend,.calendar.hasPhoto .week span{color:#fff}
+.calendar.hasPhoto .sectionHead .muted{color:#f0e1ff}
+.calendar.hasPhoto .cell:not(.blank){background:#f1e5fce8;color:#30213f}
+.calendar.hasPhoto .cell.selected{background:#d9c1f3}
+.calendar.hasPhoto .cell.blank{background:transparent}
+#photoDialog h3{font:700 18px/1.2 Raleway,system-ui,sans-serif;margin:18px 0 8px}
+.photoActions{margin:8px 0 14px}
+.bunnyPreviews{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.photoThumb{display:flex;flex-direction:column;align-items:center;gap:3px}
+.photoThumb img,#backgroundPreview img{object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.photoThumb img{width:64px;height:64px}#backgroundPreview img{width:100px;height:68px}
+.photoThumb button{font-size:11px;color:var(--primary);text-decoration:underline}
+@media(max-width:760px){#bannerBunny{width:66px;height:66px;border-radius:11px}.heroMedia{gap:5px;margin-left:5px}.heroMedia .monthNav button{width:26px;height:26px;font-size:19px}.scheduleActions{gap:4px}.scheduleActions .primary,.scheduleActions .quiet{padding:8px;font-size:12px}}

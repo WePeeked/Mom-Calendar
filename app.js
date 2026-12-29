@@ -117,7 +117,7 @@ function render(){
   b.setAttribute('aria-label',months[m]+' '+d+(hol.length?', '+hol.join(', '):'')+(notes.length?', Notes: '+notes.map(e=>e.name).join(', '):'')+(shifts.length?', '+shifts.length+' shifts':''));
   b.onclick=()=>{selected=k;render()};grid.append(b);
  }
- quickRender();renderDay();
+ quickRender();renderDay();paintPhotos();
 }
 function renderDay(){
  const d=parse(selected);$('dayTitle').textContent=months[d.getMonth()]+' '+d.getDate();$('dayWeek').textContent=d.toLocaleDateString('en-US',{weekday:'long',year:'numeric'});
@@ -157,8 +157,9 @@ function settingsRows(){
 $('settings').onclick=()=>{draftShifts=data.shifts.map(s=>({...s}));$('showHolidays').checked=data.holidays;settingsRows();$('settingsDialog').showModal()};
 $('newShift').onclick=()=>{draftShifts.push({id:uid(),icon:'⭐',name:''});settingsRows()};
 $('settingsForm').onsubmit=e=>{e.preventDefault();data.shifts=draftShifts.map(s=>({...s,icon:s.icon.trim()||'⭐',name:s.name.trim()||'Shift'}));data.holidays=$('showHolidays').checked;persist();$('settingsDialog').close();render()};
-$('backup').onclick=()=>{
- const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+$('backup').onclick=async()=>{
+ let photos;try{photos=await readPhotos()}catch(err){alert('Could not read photo storage for the backup.');return}
+ const url=URL.createObjectURL(new Blob([JSON.stringify({...data,photos},null,2)],{type:'application/json'}));
  const a=document.createElement('a');a.href=url;a.download='hearth-backup-'+key(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 $('restore').onclick=()=>$('backupFile').click();
@@ -169,9 +170,86 @@ $('backupFile').onchange=async e=>{
   if(!Array.isArray(v.entries)||!Array.isArray(v.shifts)||!v.shifts.length||typeof v.holidays!=='boolean'||
    !v.shifts.every(s=>s&&typeof s.id==='string'&&typeof s.icon==='string'&&typeof s.name==='string')||
    !v.entries.every(a=>a&&typeof a.id==='string'&&typeof a.name==='string'&&typeof a.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(a.date)&&['shift','note'].includes(a.type)&&['start','end','note'].every(k=>typeof a[k]==='string')))throw Error();
-  if(confirm('Restore this backup? It will replace the current calendar on this device.')){data=v;persist();render()}
+  if(v.photos!==undefined&&(!Array.isArray(v.photos)||!v.photos.every(r=>r&&typeof r.id==='string'&&typeof r.data==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(r.data)&&((r.id==='schedule'&&r.kind==='schedule')||(r.id.startsWith('bunny-')&&r.kind==='bunny')))))throw Error();
+  if(confirm('Restore this backup? It will replace the current calendar and any included photos on this device.')){
+   if(v.photos!==undefined){await writePhotos(v.photos,[],true);photoRecords=await readPhotos()}
+   const {photos,...calendar}=v;data=calendar;persist();render()
+  }
  }catch(err){alert('This file is not a valid Hearth backup.')}
  finally{e.target.value=''}
 };
+
+let photoRecords=[],photoDbPromise;
+function photoDB(){
+ if(!photoDbPromise)photoDbPromise=new Promise((resolve,reject)=>{
+  const req=indexedDB.open('hearth-photo-library',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('photos',{keyPath:'id'});
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+  req.onblocked=()=>reject(Error('Photo storage is busy.'));
+ });
+ return photoDbPromise;
+}
+async function readPhotos(){
+ const db=await photoDB();return new Promise((resolve,reject)=>{
+  const req=db.transaction('photos','readonly').objectStore('photos').getAll();
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ });
+}
+async function writePhotos(items=[],remove=[],clear=false){
+ const db=await photoDB();return new Promise((resolve,reject)=>{
+  const tx=db.transaction('photos','readwrite'),store=tx.objectStore('photos');
+  if(clear)store.clear();remove.forEach(id=>store.delete(id));items.forEach(item=>store.put(item));
+  tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Photo storage failed.'));
+ });
+}
+function paintPhotos(){
+ const bg=photoRecords.find(r=>r.id==='schedule'),card=$('scheduleCard');
+ card.classList.toggle('hasPhoto',!!bg);
+ if(bg)card.style.setProperty('--schedule-photo','url("'+bg.data+'")');else card.style.removeProperty('--schedule-photo');
+ const bunnies=[{data:'./icons/bunny-512.png'},...photoRecords.filter(r=>r.kind==='bunny')];
+ let n=Math.imul(view.getFullYear()*12+view.getMonth(),0x45d9f3b);n^=n>>>16;n=Math.imul(n,0x45d9f3b);n^=n>>>16;
+ $('bannerBunny').src=bunnies[(n>>>0)%bunnies.length].data;
+}
+function photoControls(){
+ const bg=photoRecords.find(r=>r.id==='schedule'),preview=$('backgroundPreview');preview.replaceChildren();
+ if(bg){const img=document.createElement('img');img.src=bg.data;img.alt='Current schedule background';preview.append(img)}
+ $('removeBackground').hidden=!bg;
+ const box=$('bunnyPreviews');box.replaceChildren();
+ const original=document.createElement('div');original.className='photoThumb';
+ const img=document.createElement('img');img.src='./icons/bunny-192.png';img.alt='Original bunny photo';original.append(img);box.append(original);
+ photoRecords.filter(r=>r.kind==='bunny').forEach((r,i)=>{
+  const el=document.createElement('div');el.className='photoThumb';const pic=document.createElement('img');pic.src=r.data;pic.alt='Bunny photo '+(i+1);
+  const del=document.createElement('button');del.type='button';del.textContent='Remove';del.setAttribute('aria-label','Remove bunny photo '+(i+1));
+  del.onclick=()=>changePhotos([], [r.id], 'Bunny photo removed.');el.append(pic,del);box.append(el);
+ });
+}
+async function changePhotos(items,remove,message){
+ try{await writePhotos(items,remove);photoRecords=await readPhotos();paintPhotos();photoControls();$('photoStatus').textContent=message}
+ catch(err){$('photoStatus').textContent='Could not save photos. Check browser storage space and try again.'}
+}
+async function photoData(file,maxSize){
+ const url=URL.createObjectURL(file);
+ try{
+  const img=new Image();img.src=url;await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject});
+  const scale=Math.min(1,maxSize/Math.max(img.naturalWidth,img.naturalHeight));
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+  canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);return canvas.toDataURL('image/jpeg',.82);
+ }finally{URL.revokeObjectURL(url)}
+}
+$('photoSettings').onclick=()=>{photoControls();$('photoStatus').textContent='';$('photoDialog').showModal()};
+$('chooseBackground').onclick=()=>$('backgroundFile').click();
+$('chooseBunnies').onclick=()=>$('bunnyFiles').click();
+$('removeBackground').onclick=()=>changePhotos([],['schedule'],'Background removed.');
+$('backgroundFile').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{$('photoStatus').textContent='Saving photo…';const data=await photoData(file,1600);await changePhotos([{id:'schedule',kind:'schedule',data}],[],'Schedule background saved.')}
+ catch(err){$('photoStatus').textContent='This photo could not be opened.'}finally{e.target.value=''}
+};
+$('bunnyFiles').onchange=async e=>{
+ const files=Array.from(e.target.files);if(!files.length)return;
+ try{$('photoStatus').textContent='Saving photos…';const items=[];for(const file of files)items.push({id:'bunny-'+uid(),kind:'bunny',data:await photoData(file,960)});await changePhotos(items,[],items.length+' bunny photos added.')}
+ catch(err){$('photoStatus').textContent='A photo could not be opened. Try selecting the other photos again.'}finally{e.target.value=''}
+};
 render();
-if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('./sw.js?v=7').catch(()=>{});
+readPhotos().then(rows=>{photoRecords=rows;paintPhotos()}).catch(()=>{});
+if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('./sw.js?v=8').catch(()=>{});
